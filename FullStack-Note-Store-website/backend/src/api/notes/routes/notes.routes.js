@@ -7,7 +7,7 @@
 import express from "express";
 import { authenticateUser } from "../../../middleware/authentication.js";
 import { requireAdmin } from "../../../middleware/adminMiddleware.js";
-import { createNotesController, readAllNotesController } from "../controller/notes.controller.js";
+import { createNotesController, readAllNotesController, readNoteByUserIdController} from "../controller/notes.controller.js";
 
 // Initialize an isolated Express router instance for note endpoints
 export const noteRoutes = express.Router();
@@ -25,6 +25,13 @@ noteRoutes.post("/createNotes", authenticateUser, createNotesController);
  * @access  Private (Admin only)
  */
 noteRoutes.get("/admin/readAllNotes", authenticateUser, requireAdmin, readAllNotesController);
+
+/**
+ * @route   GET /api/notes/user/:userId
+ * @desc    Retrieve all notes belonging to a specific user
+ * @access  Private (Authenticated users)
+ */
+noteRoutes.get("/user/:userId", authenticateUser, readNoteByUserIdController);
 
 
 export default noteRoutes;
