@@ -64,3 +64,30 @@ export const readAllNotesService = async () => {
 
     return result || [];
 };
+
+/**
+ * Retrieves all notes belonging to a specific user by their user ID.
+ * 
+ * Fetches user-specific note records ordered chronologically with the newest notes first.
+ *
+ * @param {string} userId - UUID of the user whose notes are being queried
+ * @returns {Promise<Array<object>>} List of note records belonging to the user
+ */
+export const readNoteByUserIdService = async (userId) => {
+    const sql = `
+        SELECT 
+            id, 
+            title, 
+            content, 
+            user_id, 
+            created_at, 
+            updated_at 
+        FROM notes 
+        WHERE user_id = ? 
+        ORDER BY created_at DESC
+    `;
+
+    // Retrieve notes of specific user
+    const result = await safeExecute(sql, [userId]);
+    return result || [];
+};
