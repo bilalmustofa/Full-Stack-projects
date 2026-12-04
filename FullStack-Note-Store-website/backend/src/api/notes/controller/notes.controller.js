@@ -4,7 +4,12 @@
  * Handles incoming HTTP requests for personal notes management (CRUD),
  * validates request payloads, and delegates operations to notes services.
  */
-import { createNoteService, readAllNotesService, readNoteByUserIdService } from "../service/notes.service.js";
+import { 
+    createNoteService, 
+    readAllNotesService, 
+    readNoteByUserIdService,
+    readNoteByNoteIdService
+} from "../service/notes.service.js";
 
 /**
  * Controller to create a new note for the authenticated user.
@@ -90,6 +95,9 @@ export const readAllNotesController = async (req, res, next) => {
     }
 };
 
+// Shared UUID validation pattern for route parameter checks
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 /**
  * Controller to retrieve all notes belonging to a specific user.
  * 
@@ -106,8 +114,7 @@ export const readNoteByUserIdController = async (req, res, next) => {
         const { userId } = req.params;
 
         // Validate that the userId param is formatted as a valid UUID
-        const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-        if (!userId || !uuidRegex.test(userId.trim())) {
+        if (!userId || !UUID_REGEX.test(userId.trim())) {
             return res.status(400).json({
                 success: false,
                 message: "Invalid user UUID format."
@@ -116,7 +123,7 @@ export const readNoteByUserIdController = async (req, res, next) => {
 
         // Ownership & RBAC check: only the account owner or an admin can access these notes
         const authenticatedUserId = req.user?.id || req.user?.userId;
-        if (userId !== authenticatedUserId && req.user?.role !== "ADMIN") {
+        if (userId.trim() !== authenticatedUserId && req.user?.role !== "ADMIN") {
             return res.status(403).json({
                 success: false,
                 message: "Forbidden: You are not authorized to view this user's notes."
@@ -138,6 +145,65 @@ export const readNoteByUserIdController = async (req, res, next) => {
         console.error("readNoteByUserIdController error:", error);
 
         return res.status(error.statusCode || 500).json({
+            success: false,
+            message: error.message || "Internal server error"
+        });
+    }
+};
+
+/**
+ * Controller to retrieve a single note by its unique ID.
+ * 
+ * Validates the UUID parameter, fetches the note from the service layer,
+ * and verifies that the requester is either the note owner or an administrator.
+ *
+ * @param {import('express').Request} req - Express request object (contains `req.params.noteId` and `req.user`)
+ * @param {import('express').Response} res - Express response object
+ * @param {import('express').NextFunction} [next] - Express next middleware function
+ * @returns {Promise<import('express').Response>}
+ */
+export const readNoteByNoteIdController = async (req, res, next) => {
+    try {
+        const { noteId } = req.params;
+
+        // Validate that the noteId param is formatted as a valid UUID
+        if (!noteId || !UUID_REGEX.test(noteId.trim())) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid note UUID format."
+            });
+        }
+
+        // Fetch the note record from the service layer
+        const note = await readNoteByNoteIdService(noteId.trim());
+
+        if (!note) {
+            return res.status(404).json({
+                success: false,
+                message: "Note not found."
+            });
+        }
+
+        // Ownership & RBAC check: only the note owner or an admin can view this note
+        const authenticatedUserId = req.user?.id || req.user?.userId;
+        if (note.user_id !== authenticatedUserId && req.user?.role !== "ADMIN") {
+            return res.status(403).json({
+                success: false,
+                message: "Forbidden: You are not authorized to view this note."
+            });
+        }
+
+        // Return successful response with note data
+        return res.status(200).json({
+            success: true,
+            message: "Note successfully fetched.",
+            data: note
+        });
+    } catch (error) {
+        console.error("readNoteByNoteIdController error:", error);
+
+        const statusCode = error.statusCode || (error.message === "Note not found." ? 404 : 500);
+        return res.status(statusCode).json({
             success: false,
             message: error.message || "Internal server error"
         });
