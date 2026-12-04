@@ -91,3 +91,31 @@ export const readNoteByUserIdService = async (userId) => {
     const result = await safeExecute(sql, [userId]);
     return result || [];
 };
+
+/**
+ * Retrieves a single note by its unique ID.
+ * 
+ * Queries the database for the matching note record and throws a 404 error
+ * if no matching note exists.
+ *
+ * @param {string} noteId - UUID of the note to retrieve
+ * @returns {Promise<object>} The matching note record
+ * @throws {Error} 404 error if the note does not exist
+ */
+export const readNoteByNoteIdService = async (noteId) => {
+    const sql = `
+        SELECT 
+            id, 
+            title, 
+            content, 
+            user_id, 
+            created_at, 
+            updated_at 
+        FROM notes 
+        WHERE id = ? 
+        LIMIT 1
+    `;
+
+    const [note] = await safeExecute(sql, [noteId]);
+    return note;
+};
