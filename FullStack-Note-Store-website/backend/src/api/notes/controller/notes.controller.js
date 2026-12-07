@@ -8,7 +8,8 @@ import {
     createNoteService, 
     readAllNotesService, 
     readNoteByUserIdService,
-    readNoteByNoteIdService
+    readNoteByNoteIdService,
+    updateNoteService
 } from "../service/notes.service.js";
 
 /**
@@ -201,6 +202,79 @@ export const readNoteByNoteIdController = async (req, res, next) => {
         });
     } catch (error) {
         console.error("readNoteByNoteIdController error:", error);
+
+        const statusCode = error.statusCode || (error.message === "Note not found." ? 404 : 500);
+        return res.status(statusCode).json({
+            success: false,
+            message: error.message || "Internal server error"
+        });
+    }
+};
+
+/**
+ * Controller to update an existing note by its unique ID (Partial Update).
+ * 
+ * Validates the UUID parameter and request payload, checks note existence,
+ * verifies ownership (owner or admin), and delegates partial updates (`title`, `content`)
+ * to the service layer.
+ *
+ * @param {import('express').Request} req - Express request object (`req.params.noteId`, `req.body`, and `req.user`)
+ * @param {import('express').Response} res - Express response object
+ * @param {import('express').NextFunction} [next] - Express next middleware function
+ * @returns {Promise<import('express').Response>}
+ */
+export const updateNoteController = async (req, res, next) => {
+    try {
+        const { noteId } = req.params;
+        // Support both direct body `{ title, content }` and nested `{ updates: { title, content } }`
+        const updates = req.body?.updates || req.body;
+
+        // Validate that the noteId param is formatted as a valid UUID
+        if (!noteId || !UUID_REGEX.test(noteId.trim())) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid note UUID format."
+            });
+        }
+
+        // Validate that at least one updatable field is present before querying the DB
+        if (!updates || typeof updates !== "object" || (updates.title === undefined && updates.content === undefined)) {
+            return res.status(400).json({
+                success: false,
+                message: "At least one field (title or content) must be provided to update."
+            });
+        }
+
+        // Fetch the existing note record from the service layer
+        const noteToUpdate = await readNoteByNoteIdService(noteId.trim());
+
+        if (!noteToUpdate) {
+            return res.status(404).json({
+                success: false,
+                message: "Note not found."
+            });
+        }
+
+        // Ownership & RBAC check: only the note owner or an admin can update this note
+        const authenticatedUserId = req.user?.id || req.user?.userId;
+        if (noteToUpdate.user_id !== authenticatedUserId && req.user?.role !== "ADMIN") {
+            return res.status(403).json({
+                success: false,
+                message: "Forbidden: You are not authorized to update this note."
+            });
+        }
+
+        // Delegate partial update to the service layer
+        const note = await updateNoteService(noteId.trim(), updates);
+
+        // Return 200 OK with the updated note record
+        return res.status(200).json({
+            success: true,
+            message: "Note successfully updated.",
+            data: note
+        });
+    } catch (error) {
+        console.error("updateNoteController error:", error);
 
         const statusCode = error.statusCode || (error.message === "Note not found." ? 404 : 500);
         return res.status(statusCode).json({
