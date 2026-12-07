@@ -11,7 +11,8 @@ import {
     createNotesController, 
     readAllNotesController, 
     readNoteByUserIdController,
-    readNoteByNoteIdController
+    readNoteByNoteIdController,
+    updateNoteController
 } from "../controller/notes.controller.js";
 
 // Initialize an isolated Express router instance for note endpoints
@@ -44,6 +45,13 @@ noteRoutes.get("/user/:userId", authenticateUser, readNoteByUserIdController);
  * @access  Private (Authenticated users — Owner)
  */
 noteRoutes.get("/:noteId", authenticateUser, readNoteByNoteIdController);
+
+/**
+ * @route   PATCH /api/notes/:noteId
+ * @desc    Update a note (Partial Update - PATCH)
+ * @access  Private (User)
+ */ 
+noteRoutes.patch("/:noteId", authenticateUser, updateNoteController);
 
 
 export default noteRoutes;
