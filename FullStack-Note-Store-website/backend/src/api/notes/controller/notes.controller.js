@@ -9,7 +9,8 @@ import {
     readAllNotesService, 
     readNoteByUserIdService,
     readNoteByNoteIdService,
-    updateNoteService
+    updateNoteService,
+    deleteNoteByIdService
 } from "../service/notes.service.js";
 
 /**
@@ -275,6 +276,77 @@ export const updateNoteController = async (req, res, next) => {
         });
     } catch (error) {
         console.error("updateNoteController error:", error);
+
+        const statusCode = error.statusCode || (error.message === "Note not found." ? 404 : 500);
+        return res.status(statusCode).json({
+            success: false,
+            message: error.message || "Internal server error"
+        });
+    }
+};
+
+/**
+ * Controller to permanently delete a note by its unique ID.
+ * 
+ * Validates the UUID parameter, verifies the note exists, enforces ownership
+ * (only the note owner or an admin may delete it), and delegates deletion to the service layer.
+ *
+ * @param {import('express').Request} req - Express request object (contains `req.params.noteId` and `req.user`)
+ * @param {import('express').Response} res - Express response object
+ * @param {import('express').NextFunction} [next] - Express next middleware function
+ * @returns {Promise<import('express').Response>}
+ */
+export const deleteNoteByNoteIdController = async (req, res, next) => {
+    try {
+        const { noteId } = req.params;
+
+        // Validate that the noteId param is formatted as a valid UUID
+        if (!noteId || !UUID_REGEX.test(noteId.trim())) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid note UUID format."
+            });
+        }
+
+        // Fetch the existing note record from the service layer
+        const noteToDelete = await readNoteByNoteIdService(noteId.trim());
+
+        if (!noteToDelete) {
+            return res.status(404).json({
+                success: false,
+                message: "Note not found."
+            });
+        }
+
+        // Ownership & RBAC check: only the note owner or an admin can delete this note
+        const authenticatedUserId = req.user?.id || req.user?.userId;
+        if (noteToDelete.user_id !== authenticatedUserId && req.user?.role !== "ADMIN") {
+            return res.status(403).json({
+                success: false,
+                message: "Forbidden: You are not authorized to delete this note."
+            });
+        }
+
+        // Delegate deletion to the service layer and verify a row was removed
+        const result = await deleteNoteByIdService(noteId.trim());
+        const isDeleted = typeof result === "object" && result !== null
+            ? result.affectedRows > 0
+            : Boolean(result);
+
+        if (!isDeleted) {
+            return res.status(404).json({
+                success: false,
+                message: "Note not found."
+            });
+        }
+
+        // Return 200 OK confirming deletion
+        return res.status(200).json({
+            success: true,
+            message: "Note successfully deleted."
+        });
+    } catch (error) {
+        console.error("deleteNoteByNoteIdController error:", error);
 
         const statusCode = error.statusCode || (error.message === "Note not found." ? 404 : 500);
         return res.status(statusCode).json({
