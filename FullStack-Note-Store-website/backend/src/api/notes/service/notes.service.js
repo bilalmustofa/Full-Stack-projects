@@ -181,3 +181,21 @@ export const updateNoteService = async (noteId, updates) => {
 
     return updatedNote;
 };
+
+/**
+ * Permanently deletes a note from the database by its unique ID.
+ * 
+ * Executes a parameterized `DELETE` statement and returns whether
+ * a matching note record was found and removed.
+ *
+ * @param {string} noteId - UUID of the note to delete
+ * @returns {Promise<boolean>} Resolves to `true` if the note was deleted, or `false` if not found
+ */
+export const deleteNoteByIdService = async (noteId) => {
+    const sql = "DELETE FROM notes WHERE id = ?";
+
+    const result = await safeExecute(sql, [noteId]);
+
+    // Return clean boolean indicating whether a row was actually deleted
+    return Boolean(result && result.affectedRows > 0);
+};
