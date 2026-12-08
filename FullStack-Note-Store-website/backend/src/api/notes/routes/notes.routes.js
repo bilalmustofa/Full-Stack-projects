@@ -12,7 +12,8 @@ import {
     readAllNotesController, 
     readNoteByUserIdController,
     readNoteByNoteIdController,
-    updateNoteController
+    updateNoteController,
+    deleteNoteByNoteIdController
 } from "../controller/notes.controller.js";
 
 // Initialize an isolated Express router instance for note endpoints
@@ -52,6 +53,13 @@ noteRoutes.get("/:noteId", authenticateUser, readNoteByNoteIdController);
  * @access  Private (User)
  */ 
 noteRoutes.patch("/:noteId", authenticateUser, updateNoteController);
+
+/**
+ * @route   DELETE /api/notes/:noteId
+ * @desc    Permanently delete a specific note by its ID
+ * @access  Private (Authenticated users — Owner)
+ */
+noteRoutes.delete("/:noteId", authenticateUser, deleteNoteByNoteIdController);
 
 
 export default noteRoutes;
