@@ -119,3 +119,65 @@ export const readNoteByNoteIdService = async (noteId) => {
     const [note] = await safeExecute(sql, [noteId]);
     return note;
 };
+
+/**
+ * Partially updates an existing note's title and/or content in the database.
+ * 
+ * Dynamically builds a parameterized `UPDATE` statement from whitelisted fields
+ * (`title`, `content`), persists the changes, and returns the updated note record.
+ *
+ * @param {string} noteId - UUID of the note to update
+ * @param {object} updates - Object containing the fields to update
+ * @param {string} [updates.title] - Updated note title
+ * @param {string} [updates.content] - Updated note content
+ * @returns {Promise<object>} The updated note record
+ * @throws {Error} 400 error if no valid fields are provided or values are empty
+ * @throws {Error} 404 error if the note does not exist
+ */
+export const updateNoteService = async (noteId, updates) => {
+    if (!updates || typeof updates !== "object") {
+        const error = new Error("Update payload must be a valid object.");
+        error.statusCode = 400;
+        throw error;
+    }
+
+    // Whitelist updatable columns to prevent modifying protected fields (e.g., id, user_id)
+    const allowedFields = ["title", "content"];
+    const fieldsToUpdate = [];
+    const values = [];
+
+    for (const field of allowedFields) {
+        if (updates[field] !== undefined) {
+            if (typeof updates[field] !== "string" || !updates[field].trim()) {
+                const error = new Error(`${field} cannot be empty.`);
+                error.statusCode = 400;
+                throw error;
+            }
+            fieldsToUpdate.push(`${field} = ?`);
+            values.push(updates[field].trim());
+        }
+    }
+
+    if (fieldsToUpdate.length === 0) {
+        const error = new Error("At least one valid field (title or content) must be provided for update.");
+        error.statusCode = 400;
+        throw error;
+    }
+
+    const sql = `UPDATE notes SET ${fieldsToUpdate.join(", ")} WHERE id = ?`;
+    const result = await safeExecute(sql, [...values, noteId]);
+
+    if (!result || result.affectedRows === 0) {
+        const error = new Error("Note not found.");
+        error.statusCode = 404;
+        throw error;
+    }
+
+    // Retrieve and return the updated note record with refreshed updated_at timestamp
+    const [updatedNote] = await safeExecute(
+        "SELECT id, title, content, user_id, created_at, updated_at FROM notes WHERE id = ? LIMIT 1",
+        [noteId]
+    );
+
+    return updatedNote;
+};
