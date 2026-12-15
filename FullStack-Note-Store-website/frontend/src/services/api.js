@@ -2,7 +2,7 @@
  * Axios API Client
  *
  * Pre-configured Axios instance targeting the backend `/api` gateway,
- * with automatic JWT Bearer token attachment on outgoing requests.
+ * with automatic JWT Bearer token attachment and 401 session cleanup.
  */
 import axios from "axios";
 
@@ -27,6 +27,28 @@ api.interceptors.request.use(
         return config;
     },
     (error) => Promise.reject(error)
+);
+
+// Handle expired/invalid tokens on protected endpoints
+api.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        const status = error.response?.status;
+        const requestUrl = error.config?.url || "";
+
+        // Clear stored session when a protected request fails with 401
+        if (
+            status === 401 &&
+            !requestUrl.includes("/auth/login") &&
+            !requestUrl.includes("/auth/register")
+        ) {
+            localStorage.removeItem("token");
+            localStorage.removeItem("user");
+            window.dispatchEvent(new Event("auth:unauthorized"));
+        }
+
+        return Promise.reject(error);
+    }
 );
 
 export default api;
