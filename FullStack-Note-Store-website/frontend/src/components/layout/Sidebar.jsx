@@ -2,8 +2,7 @@
  * Sidebar Component
  *
  * Desktop-focused vertical navigation sidebar displaying user profile info,
- * route navigation links, and logout action. Designed to sit beside main page
- * content below the sticky 4rem (`h-16`) Navbar.
+ * route navigation links (including conditional Admin link), and logout action.
  */
 import { NavLink } from "react-router-dom";
 import {
@@ -12,6 +11,7 @@ import {
     FaPlus,
     FaSignOutAlt,
     FaUser,
+    FaUserShield,
 } from "react-icons/fa";
 import Button from "../common/Button";
 
@@ -19,11 +19,18 @@ import Button from "../common/Button";
 const CURRENT_YEAR = new Date().getFullYear();
 
 // Primary sidebar items (`end: true` prevents `/notes` from staying active on `/notes/create`)
-const SIDEBAR_LINKS = [
+const BASE_SIDEBAR_LINKS = [
     { name: "Dashboard", path: "/dashboard", Icon: FaHome, end: true },
     { name: "My Notes", path: "/notes", Icon: FaStickyNote, end: true },
     { name: "Create Note", path: "/notes/create", Icon: FaPlus, end: false },
 ];
+
+const ADMIN_LINK = {
+    name: "Admin Panel",
+    path: "/admin",
+    Icon: FaUserShield,
+    end: false,
+};
 
 /**
  * Computes sidebar navigation link classes based on active route state.
@@ -49,6 +56,10 @@ const getLinkStyles = ({ isActive }) =>
 const Sidebar = ({ user, onLogout }) => {
     const userEmail = user?.email || "My Account";
     const userRole = user?.role || "USER";
+    const sidebarLinks =
+        userRole === "ADMIN"
+            ? [...BASE_SIDEBAR_LINKS, ADMIN_LINK]
+            : BASE_SIDEBAR_LINKS;
 
     return (
         <aside className="hidden md:flex flex-col shrink-0 w-64 sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto bg-white border-r border-gray-200">
@@ -78,7 +89,7 @@ const Sidebar = ({ user, onLogout }) => {
                 </p>
 
                 <nav aria-label="Sidebar navigation" className="space-y-2">
-                    {SIDEBAR_LINKS.map(({ name, path, Icon, end }) => (
+                    {sidebarLinks.map(({ name, path, Icon, end }) => (
                         <NavLink
                             key={path}
                             to={path}

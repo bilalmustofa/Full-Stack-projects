@@ -1,8 +1,9 @@
 /**
  * Navbar Component
  *
- * Responsive top navigation bar featuring brand logo, active route links,
- * authenticated user details, logout action, and a collapsible mobile menu.
+ * Responsive top navigation bar featuring brand logo, active route links
+ * (including conditional Admin link), authenticated user details, logout action,
+ * and a collapsible mobile menu.
  */
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
@@ -13,15 +14,23 @@ import {
     FaPlus,
     FaHome,
     FaSignOutAlt,
+    FaUserShield,
 } from "react-icons/fa";
 import Button from "../common/Button";
 
-// Primary navigation items (stored outside component to avoid re-allocation on render)
-const NAV_LINKS = [
-    { name: "Dashboard", path: "/dashboard", Icon: FaHome },
-    { name: "My Notes", path: "/notes", Icon: FaStickyNote },
-    { name: "Create Note", path: "/notes/create", Icon: FaPlus },
+// Base navigation items (`end: true` prevents `/notes` from matching `/notes/create`)
+const BASE_NAV_LINKS = [
+    { name: "Dashboard", path: "/dashboard", Icon: FaHome, end: true },
+    { name: "My Notes", path: "/notes", Icon: FaStickyNote, end: true },
+    { name: "Create Note", path: "/notes/create", Icon: FaPlus, end: false },
 ];
+
+const ADMIN_LINK = {
+    name: "Admin Panel",
+    path: "/admin",
+    Icon: FaUserShield,
+    end: false,
+};
 
 /**
  * Computes responsive navigation link classes based on active route state.
@@ -57,6 +66,8 @@ const Navbar = ({ user, onLogout }) => {
 
     const userEmail = user?.email || "My Account";
     const userRole = user?.role || "USER";
+    const navLinks =
+        userRole === "ADMIN" ? [...BASE_NAV_LINKS, ADMIN_LINK] : BASE_NAV_LINKS;
 
     return (
         <nav
@@ -81,8 +92,13 @@ const Navbar = ({ user, onLogout }) => {
 
                     {/* Desktop Navigation Links */}
                     <div className="hidden md:flex items-center gap-2">
-                        {NAV_LINKS.map(({ name, path, Icon }) => (
-                            <NavLink key={path} to={path} className={getLinkStyles}>
+                        {navLinks.map(({ name, path, Icon, end }) => (
+                            <NavLink
+                                key={path}
+                                to={path}
+                                end={end}
+                                className={getLinkStyles}
+                            >
                                 <Icon aria-hidden="true" />
                                 <span>{name}</span>
                             </NavLink>
@@ -142,10 +158,11 @@ const Navbar = ({ user, onLogout }) => {
                             <p className="text-xs text-gray-500">{userRole}</p>
                         </div>
 
-                        {NAV_LINKS.map(({ name, path, Icon }) => (
+                        {navLinks.map(({ name, path, Icon, end }) => (
                             <NavLink
                                 key={path}
                                 to={path}
+                                end={end}
                                 onClick={closeMenu}
                                 className={getLinkStyles}
                             >
