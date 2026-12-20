@@ -4,6 +4,7 @@
  * Contains business logic for user authentication, password hashing with bcrypt,
  * database transactions, and JWT token issuance.
  */
+import crypto from "crypto";
 import bcrypt from "bcrypt";
 import { safeExecute } from "../../../../db/config.js";
 import { generateToken } from "../../../utils/jwt.js";
@@ -35,16 +36,17 @@ export const registerService = async ({ email, password, role = "USER" }) => {
     // 2. Hash plaintext password
     const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
 
-    // 3. Insert record into database
+    // 3. Generate UUID and insert record into database
+    const userId = crypto.randomUUID();
     await safeExecute(
-        "INSERT INTO users (email, password, role) VALUES (?, ?, ?)",
-        [email, hashedPassword, role]
+        "INSERT INTO users (id, email, password, role) VALUES (?, ?, ?, ?)",
+        [userId, email, hashedPassword, role]
     );
 
     // 4. Retrieve created record (omitting password)
     const [createdUser] = await safeExecute(
-        "SELECT id, email, role, created_at FROM users WHERE email = ? LIMIT 1",
-        [email]
+        "SELECT id, email, role, created_at FROM users WHERE id = ? LIMIT 1",
+        [userId]
     );
 
     return createdUser;
