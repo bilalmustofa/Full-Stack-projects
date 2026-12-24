@@ -60,7 +60,7 @@ Full-Stack-projects/
 | Project | Description | Tech Stack | Documentation |
 | :--- | :--- | :--- | :--- |
 | [**`FullStack-Note-Store-website`**](./FullStack-Note-Store-website/) | Personal note management app with JWT authentication, role-based access (`USER`/`ADMIN`), and full CRUD operations for notes and users. | **Backend:** Node.js, Express 5, MySQL, JWT, bcrypt<br>**Frontend:** React 19, Vite, Tailwind CSS v4, React Router, Axios | [Open Project README](./FullStack-Note-Store-website/README.md) |
-| [**`Adidas-Shoes`**](./Adidas-Shoes/) | Adidas shoe e-commerce platform featuring local & Google OAuth authentication, email OTP verification, account linking, and a storefront landing page. *(In active development)* | **Backend:** Node.js, Express 5, MySQL, JWT, bcrypt, Google Auth, Nodemailer, express-validator<br>**Frontend:** React 19, Vite, Tailwind CSS v4 | [Browse Folder](./Adidas-Shoes/) |
+| [**`Adidas-Shoes`**](./Adidas-Shoes/) | Adidas shoe e-commerce platform featuring local & Google OAuth authentication, email OTP verification, account linking, and a storefront landing page. *(In active development)* | **Backend:** Node.js, Express 5, MySQL, JWT, bcrypt, Google Auth, Nodemailer, express-validator<br>**Frontend:** React 19, Vite, Tailwind CSS v4 | [Open Project README](./Adidas-Shoes/README.md) |
 
 > 📌 **Note:** Each project has its own `backend/` and `frontend/` folders with separate dependencies and scripts. Check the project's local `README.md` (when available) or `.env.example` files before running.
 
