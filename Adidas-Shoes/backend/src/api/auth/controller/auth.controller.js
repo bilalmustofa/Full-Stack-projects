@@ -9,6 +9,7 @@ import {
    linkGoogleAccountService,
    setPasswordService,
    getMeService,
+   forgotPasswordService
  } from "../service/auth.service.js"
 
 /**
@@ -227,6 +228,28 @@ export const getMeController = async (req, res, next) => {
       success: true,
       message: "User information retrieved successfully.",
       user,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * @desc    Request a password reset OTP email for an account
+ * @param   {import("express").Request} req - Express request containing email in body
+ * @param   {import("express").Response} res - Express response returning generic status OK message
+ * @param   {import("express").NextFunction} next - Express next middleware for error handling
+ * @returns {Promise<void>}
+ */
+export const forgotPasswordController = async (req, res, next) => {
+  try {
+    const { email } = req.body;
+
+    await forgotPasswordService({ email });
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: "If an account exists with that email, a password reset code has been sent.",
     });
   } catch (error) {
     next(error);
