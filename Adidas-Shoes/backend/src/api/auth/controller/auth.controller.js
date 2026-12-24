@@ -7,7 +7,8 @@ import {
    loginService,
    googleLoginService,
    linkGoogleAccountService,
-   setPasswordService
+   setPasswordService,
+   getMeService,
  } from "../service/auth.service.js"
 
 /**
@@ -200,6 +201,32 @@ export const setPasswordController = async (req, res, next) => {
       success: true,
       message: "Password set successfully. You can now log in with your email and password.",
       user: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * @desc    Return the currently authenticated user's profile details
+ * @param   {import("express").Request} req - Express request with authenticated user context
+ * @param   {import("express").Response} res - Express response returning status OK and user profile
+ * @param   {import("express").NextFunction} next - Express next middleware for error handling
+ * @returns {Promise<void>}
+ */
+export const getMeController = async (req, res, next) => {
+  try {
+    const userId = req.user?.user_id ?? req.user?.id;
+    if (!userId) {
+      throw new UnauthenticatedError("Invalid authentication token payload.");
+    }
+
+    const user = await getMeService({ userId });
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: "User information retrieved successfully.",
+      user,
     });
   } catch (error) {
     next(error);
