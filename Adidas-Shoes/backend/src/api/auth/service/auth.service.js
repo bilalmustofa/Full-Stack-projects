@@ -734,3 +734,51 @@ export const setPasswordService = async ({ userId, password }) => {
   return updatedUsers[0];
 };
 
+/**
+ * @desc    Return the authenticated user's safe profile details
+ * @param   {Object} params - Profile lookup input
+ * @param   {number} params.userId - Authenticated user ID from JWT
+ * @returns {Promise<{user_id: number, first_name: string, last_name: string, email: string, auth_provider: string, email_verified: boolean, profile_picture: string | null, has_password: boolean, google_linked: boolean, created_at: Date, updated_at: Date}>}
+ * @throws  {Error} If userId is missing (401) or user is not found (404)
+ */
+export const getMeService = async ({ userId }) => {
+  if (!userId) {
+    const error = new Error("Authenticated user ID is missing.");
+    error.statusCode = 401;
+    throw error;
+  }
+
+  const users = await safeExecute(
+    `SELECT user_id, first_name, last_name, email,
+            auth_provider, email_verified, profile_picture,
+            (password IS NOT NULL) AS has_password,
+            (google_id IS NOT NULL) AS google_linked,
+            created_at, updated_at
+     FROM users
+     WHERE user_id = ?`,
+    [userId]
+  );
+
+  if (users.length === 0) {
+    const error = new Error("User account not found.");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const user = users[0];
+
+  return {
+    user_id: user.user_id,
+    first_name: user.first_name,
+    last_name: user.last_name,
+    email: user.email,
+    auth_provider: user.auth_provider,
+    email_verified: Boolean(user.email_verified),
+    profile_picture: user.profile_picture,
+    has_password: Boolean(user.has_password),
+    google_linked: Boolean(user.google_linked),
+    created_at: user.created_at,
+    updated_at: user.updated_at,
+  };
+};
+
