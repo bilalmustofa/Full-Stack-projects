@@ -6,7 +6,8 @@ import {
   loginController,
   googleLoginController ,
   linkGoogleAccountController,
-  setPasswordController
+  setPasswordController,
+  getMeController,
 } from '../controller/auth.controller.js';
 import {
   registerValidation,
@@ -14,7 +15,7 @@ import {
   resendEmailOtpValidation,
   loginValidation,
   googleAuthValidation,
-  setPasswordValidation
+  setPasswordValidation,
 } from '../validation/auth.validation.js';
 
 import { authenticateUser } from "../../../middleware/authentication.js"
@@ -69,5 +70,12 @@ authRouter.post("/google/link", authenticateUser, googleAuthValidation, linkGoog
  * @access  Private (requires authenticateUser middleware)
  */
 authRouter.post("/set-password", authenticateUser, setPasswordValidation, setPasswordController);
+
+/**
+ * @route   GET /api/auth/me
+ * @desc    Get the currently authenticated user's profile
+ * @access  Private (requires authenticateUser middleware)
+ */
+authRouter.get("/me", authenticateUser, getMeController);
 
 export default authRouter;
