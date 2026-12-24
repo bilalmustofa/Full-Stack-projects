@@ -8,6 +8,7 @@ import {
   linkGoogleAccountController,
   setPasswordController,
   getMeController,
+  forgotPasswordController,
 } from '../controller/auth.controller.js';
 import {
   registerValidation,
@@ -16,6 +17,7 @@ import {
   loginValidation,
   googleAuthValidation,
   setPasswordValidation,
+  forgotPasswordValidation
 } from '../validation/auth.validation.js';
 
 import { authenticateUser } from "../../../middleware/authentication.js"
@@ -77,5 +79,12 @@ authRouter.post("/set-password", authenticateUser, setPasswordValidation, setPas
  * @access  Private (requires authenticateUser middleware)
  */
 authRouter.get("/me", authenticateUser, getMeController);
+
+/**
+ * @route   POST /api/auth/forgot-password
+ * @desc    Send a password reset OTP to the user's email
+ * @access  Public
+ */
+authRouter.post("/forgot-password", forgotPasswordValidation, forgotPasswordController);
 
 export default authRouter;
