@@ -143,3 +143,16 @@ export const setPasswordValidation = [
 
   validationErrorHandler,
 ];
+
+// Forgot password validation (request password reset OTP)
+export const forgotPasswordValidation = [
+  body('email')
+    .trim()
+    .notEmpty()
+    .withMessage('Email is required')
+    .isEmail()
+    .withMessage('Please provide a valid email address')
+    .normalizeEmail(),
+
+  validationErrorHandler,
+];
