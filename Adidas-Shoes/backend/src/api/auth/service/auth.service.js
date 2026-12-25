@@ -11,6 +11,7 @@ import {
 } from "../../../utils/errors/index.js";
 
 const OTP_PURPOSE = "email_verification";
+const PASSWORD_RESET_PURPOSE = "password_reset";
 const OTP_TTL_MINUTES = 5;
 
 const normalizeEmail = (email) => email.trim().toLowerCase();
@@ -780,5 +781,88 @@ export const getMeService = async ({ userId }) => {
     created_at: user.created_at,
     updated_at: user.updated_at,
   };
+};
+
+/**
+ * @desc    Generate and email a password reset OTP without revealing whether the account exists
+ * @param   {Object} params - Forgot password request payload
+ * @param   {string} params.email - User email address
+ * @returns {Promise<void>}
+ * @throws  {ServiceUnavailableError} If sending the reset email fails
+ */
+export const forgotPasswordService = async ({ email }) => {
+  const normalizedEmail = normalizeEmail(email);
+
+  const users = await safeExecute(
+    `SELECT user_id, first_name, email
+     FROM users
+     WHERE email = ?`,
+    [normalizedEmail]
+  );
+
+  // Do not reveal whether an account exists for this email.
+  if (users.length === 0) {
+    return;
+  }
+
+  const user = users[0];
+  const { otp, otpHash } = generateOtp();
+
+  // Invalidate any previous active password reset OTPs
+  await safeExecute(
+    `UPDATE email_otp
+     SET invalidated_at = NOW()
+     WHERE user_id = ?
+       AND purpose = ?
+       AND consumed_at IS NULL
+       AND invalidated_at IS NULL`,
+    [user.user_id, PASSWORD_RESET_PURPOSE]
+  );
+
+  const otpResult = await safeExecute(
+    `INSERT INTO email_otp (
+       user_id,
+       code_hash,
+       purpose,
+       expires_at
+     ) VALUES (?, ?, ?, DATE_ADD(NOW(), INTERVAL ${OTP_TTL_MINUTES} MINUTE))`,
+    [user.user_id, otpHash, PASSWORD_RESET_PURPOSE]
+  );
+
+  const otpId = otpResult.insertId;
+
+  try {
+    await transporter.sendMail({
+      from: `"Adidas" <${process.env.EMAIL_USER}>`,
+      to: normalizedEmail,
+      subject: "Reset your Adidas account password",
+      text: `Hello ${user.first_name},\n\nYour Adidas Website password reset code is: ${otp}\n\nThis code expires in ${OTP_TTL_MINUTES} minutes.\n\nIf you did not request a password reset, please ignore this email.`,
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; color: #1f2937; line-height: 1.6;">
+          <h2 style="color: #111827; margin-bottom: 12px;">Adidas Password Reset</h2>
+          <p>Hello <strong>${user.first_name}</strong>,</p>
+          <p>Use the code below to reset your password:</p>
+
+          <div style="background-color: #f3f4f6; border-radius: 8px; padding: 16px; text-align: center; margin: 20px 0;">
+            <span style="font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #111827; user-select: all; -webkit-user-select: all;">
+              ${otp}
+            </span>
+          </div>
+
+          <p>This code is valid for <strong>${OTP_TTL_MINUTES} minutes</strong>.</p>
+
+          <p style="font-size: 13px; color: #6b7280;">
+            If you did not request a password reset, you can safely ignore this email.
+          </p>
+        </div>
+      `,
+    });
+  } catch (error) {
+    console.error("Failed to send password reset email:", error);
+    await safeExecute("DELETE FROM email_otp WHERE otp_id = ?", [otpId]);
+    throw new ServiceUnavailableError(
+      "Could not send the password reset email. Please try again later."
+    );
+  }
 };
 
