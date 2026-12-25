@@ -9,6 +9,7 @@ import {
   setPasswordController,
   getMeController,
   forgotPasswordController,
+  resetPasswordController,
 } from '../controller/auth.controller.js';
 import {
   registerValidation,
@@ -17,7 +18,8 @@ import {
   loginValidation,
   googleAuthValidation,
   setPasswordValidation,
-  forgotPasswordValidation
+  forgotPasswordValidation,
+  resetPasswordValidation,
 } from '../validation/auth.validation.js';
 
 import { authenticateUser } from "../../../middleware/authentication.js"
@@ -86,5 +88,12 @@ authRouter.get("/me", authenticateUser, getMeController);
  * @access  Public
  */
 authRouter.post("/forgot-password", forgotPasswordValidation, forgotPasswordController);
+
+/**
+ * @route   POST /api/auth/reset-password
+ * @desc    Verify a password reset OTP and set a new password
+ * @access  Public
+ */
+authRouter.post("/reset-password", resetPasswordValidation, resetPasswordController);
 
 export default authRouter;
