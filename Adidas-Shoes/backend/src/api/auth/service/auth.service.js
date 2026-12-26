@@ -866,3 +866,144 @@ export const forgotPasswordService = async ({ email }) => {
   }
 };
 
+/**
+ * @desc    Verify a password reset OTP and update the user's password
+ * @param   {Object} params - Reset password input payload
+ * @param   {string} params.email - User email address
+ * @param   {string} params.otp - Plaintext 6-digit OTP submitted by the user
+ * @param   {string} params.password - New plaintext password to hash and store
+ * @returns {Promise<{user_id: number, first_name: string, last_name: string, email: string, auth_provider: string, email_verified: boolean, profile_picture: string | null}>}
+ * @throws  {Error} If the OTP is missing/expired/invalid (400) or attempts exceed the limit (429)
+ */
+export const resetPasswordService = async ({ email, otp, password }) => {
+  const normalizedEmail = normalizeEmail(email);
+
+  const users = await safeExecute(
+    `SELECT user_id, first_name, last_name, email,
+            google_id, auth_provider, email_verified, profile_picture
+     FROM users
+     WHERE email = ?`,
+    [normalizedEmail]
+  );
+
+  // Return a generic error to avoid leaking account existence.
+  if (users.length === 0) {
+    const error = new Error("Invalid or expired reset code.");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const user = users[0];
+
+  const otps = await safeExecute(
+    `SELECT otp_id, code_hash, attempts, expires_at
+     FROM email_otp
+     WHERE user_id = ?
+       AND purpose = ?
+       AND consumed_at IS NULL
+       AND invalidated_at IS NULL
+     ORDER BY created_at DESC, otp_id DESC
+     LIMIT 1`,
+    [user.user_id, PASSWORD_RESET_PURPOSE]
+  );
+
+  if (otps.length === 0) {
+    const error = new Error("Invalid or expired reset code.");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const otpRecord = otps[0];
+
+  if (new Date(otpRecord.expires_at) <= new Date()) {
+    const error = new Error("Reset code has expired. Please request a new code.");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (otpRecord.attempts >= 5) {
+    const error = new Error(
+      "Too many incorrect attempts. Please request a new reset code."
+    );
+    error.statusCode = 429;
+    throw error;
+  }
+
+  const submittedOtpHash = crypto
+    .createHash("sha256")
+    .update(otp)
+    .digest("hex");
+
+  const storedHash = otpRecord.code_hash;
+
+  const isOtpValid =
+    /^[a-f0-9]{64}$/i.test(storedHash) &&
+    crypto.timingSafeEqual(
+      Buffer.from(submittedOtpHash, "hex"),
+      Buffer.from(storedHash, "hex")
+    );
+
+  if (!isOtpValid) {
+    await safeExecute(
+      `UPDATE email_otp
+       SET attempts = attempts + 1
+       WHERE otp_id = ?`,
+      [otpRecord.otp_id]
+    );
+
+    const error = new Error("Invalid reset code. Please try again.");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  // Atomically consume the OTP to prevent replay/race conditions
+  const consumeResult = await safeExecute(
+    `UPDATE email_otp
+     SET consumed_at = NOW()
+     WHERE otp_id = ?
+       AND consumed_at IS NULL
+       AND invalidated_at IS NULL`,
+    [otpRecord.otp_id]
+  );
+
+  if (consumeResult.affectedRows === 0) {
+    const error = new Error("Invalid or expired reset code.");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  // Invalidate any remaining active password reset OTPs for this user
+  await safeExecute(
+    `UPDATE email_otp
+     SET invalidated_at = NOW()
+     WHERE user_id = ?
+       AND purpose = ?
+       AND consumed_at IS NULL
+       AND invalidated_at IS NULL`,
+    [user.user_id, PASSWORD_RESET_PURPOSE]
+  );
+
+  const salt = await bcrypt.genSalt(10);
+  const hashedPassword = await bcrypt.hash(password, salt);
+
+  // Proving ownership of the email OTP also verifies the email address
+  await safeExecute(
+    `UPDATE users
+     SET password = ?,
+         email_verified = TRUE,
+         auth_provider = CASE WHEN google_id IS NOT NULL THEN 'both' ELSE 'local' END
+     WHERE user_id = ?`,
+    [hashedPassword, user.user_id]
+  );
+
+  const updatedUsers = await safeExecute(
+    `SELECT user_id, first_name, last_name, email,
+            auth_provider, email_verified, profile_picture
+     FROM users
+     WHERE user_id = ?`,
+    [user.user_id]
+  );
+
+  return updatedUsers[0];
+};
+

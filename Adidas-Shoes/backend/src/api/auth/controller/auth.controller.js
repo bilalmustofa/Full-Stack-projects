@@ -10,7 +10,7 @@ import {
    setPasswordService,
    getMeService,
    forgotPasswordService,
-  //  resetPasswordService
+   resetPasswordService
  } from "../service/auth.service.js"
 
 /**
