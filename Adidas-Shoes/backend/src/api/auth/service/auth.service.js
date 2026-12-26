@@ -1007,3 +1007,82 @@ export const resetPasswordService = async ({ email, otp, password }) => {
   return updatedUsers[0];
 };
 
+/**
+ * @desc    Change the local password for an authenticated user who already has a password
+ * @param   {Object} params - Change password input payload
+ * @param   {number} params.userId - Authenticated user ID from JWT
+ * @param   {string} params.currentPassword - User's existing plaintext password
+ * @param   {string} params.newPassword - New plaintext password to hash and store
+ * @returns {Promise<{user_id: number, first_name: string, last_name: string, email: string, auth_provider: string, email_verified: boolean, profile_picture: string | null}>}
+ * @throws  {Error} If userId is missing (401), user is not found (404), account has no local password (400), current password is wrong (401), or new password matches current (400)
+ */
+export const changePasswordService = async ({
+  userId,
+  currentPassword,
+  newPassword,
+}) => {
+  if (!userId) {
+    const error = new Error("Authenticated user ID is missing.");
+    error.statusCode = 401;
+    throw error;
+  }
+
+  const users = await safeExecute(
+    `SELECT user_id, password
+     FROM users
+     WHERE user_id = ?`,
+    [userId]
+  );
+
+  const user = users[0];
+
+  if (!user) {
+    const error = new Error("User account not found.");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  if (!user.password) {
+    const error = new Error(
+      "This account does not have a local password yet. Please use set-password instead."
+    );
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const isCurrentValid = await bcrypt.compare(currentPassword, user.password);
+  if (!isCurrentValid) {
+    const error = new Error("Current password is incorrect.");
+    error.statusCode = 401;
+    throw error;
+  }
+
+  if (currentPassword === newPassword) {
+    const error = new Error(
+      "New password must be different from your current password."
+    );
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const salt = await bcrypt.genSalt(10);
+  const hashedPassword = await bcrypt.hash(newPassword, salt);
+
+  await safeExecute(
+    `UPDATE users
+     SET password = ?
+     WHERE user_id = ?`,
+    [hashedPassword, userId]
+  );
+
+  const updatedUsers = await safeExecute(
+    `SELECT user_id, first_name, last_name, email,
+            auth_provider, email_verified, profile_picture
+     FROM users
+     WHERE user_id = ?`,
+    [userId]
+  );
+
+  return updatedUsers[0];
+};
+
