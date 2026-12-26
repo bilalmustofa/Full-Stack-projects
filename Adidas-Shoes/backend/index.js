@@ -3,7 +3,7 @@ import express from "express";
 import cors from "cors";
 import { checkDbConnection } from "./db/config.js";
 import mainRouter from "./src/api/routes.js";
-import { errorHandler } from "../backend/src/middleware/errorHandler.js"
+import { errorHandler } from "./src/middleware/errorHandler.js"
 
 const PORT = process.env.PORT || 4000; 
 
