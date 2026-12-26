@@ -10,6 +10,7 @@ import {
   getMeController,
   forgotPasswordController,
   resetPasswordController,
+  changePasswordController,
 } from '../controller/auth.controller.js';
 import {
   registerValidation,
@@ -20,6 +21,7 @@ import {
   setPasswordValidation,
   forgotPasswordValidation,
   resetPasswordValidation,
+  changePasswordValidation,
 } from '../validation/auth.validation.js';
 
 import { authenticateUser } from "../../../middleware/authentication.js"
@@ -95,5 +97,12 @@ authRouter.post("/forgot-password", forgotPasswordValidation, forgotPasswordCont
  * @access  Public
  */
 authRouter.post("/reset-password", resetPasswordValidation, resetPasswordController);
+
+/**
+ * @route   POST /api/auth/change-password
+ * @desc    Change password for an authenticated user who already has a local password
+ * @access  Private (requires authenticateUser middleware)
+ */
+authRouter.post("/change-password", authenticateUser, changePasswordValidation, changePasswordController);
 
 export default authRouter;
