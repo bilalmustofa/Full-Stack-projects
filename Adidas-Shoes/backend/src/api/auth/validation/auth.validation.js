@@ -198,3 +198,32 @@ export const resetPasswordValidation = [
 
   validationErrorHandler,
 ];
+
+// Change password validation (for authenticated users with an existing password)
+export const changePasswordValidation = [
+  body('currentPassword')
+    .notEmpty()
+    .withMessage('Current password is required')
+    .isString()
+    .withMessage('Current password must be a string'),
+
+  body('newPassword')
+    .notEmpty()
+    .withMessage('New password is required')
+    .isString()
+    .withMessage('New password must be a string')
+    .isLength({ min: 8 })
+    .withMessage('New password must be at least 8 characters long')
+    .isStrongPassword({
+      minLength: 8,
+      minLowercase: 1,
+      minUppercase: 1,
+      minNumbers: 1,
+      minSymbols: 1,
+    })
+    .withMessage(
+      'New password must contain at least 1 uppercase letter, 1 lowercase letter, 1 number, and 1 special character'
+    ),
+
+  validationErrorHandler,
+];

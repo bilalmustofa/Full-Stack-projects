@@ -10,7 +10,8 @@ import {
    setPasswordService,
    getMeService,
    forgotPasswordService,
-   resetPasswordService
+   resetPasswordService,
+   changePasswordService,
  } from "../service/auth.service.js"
 
 /**
@@ -278,6 +279,38 @@ export const resetPasswordController = async (req, res, next) => {
     res.status(StatusCodes.OK).json({
       success: true,
       message: "Password reset successfully. You can now log in with your new password.",
+      user,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * @desc    Change the password for an authenticated user who already has a local password
+ * @param   {import("express").Request} req - Express request with authenticated user context and currentPassword/newPassword in body
+ * @param   {import("express").Response} res - Express response returning status OK and updated user data
+ * @param   {import("express").NextFunction} next - Express next middleware for error handling
+ * @returns {Promise<void>}
+ */
+export const changePasswordController = async (req, res, next) => {
+  try {
+    const userId = req.user?.user_id ?? req.user?.id;
+    if (!userId) {
+      throw new UnauthenticatedError("Invalid authentication token payload.");
+    }
+
+    const { currentPassword, newPassword } = req.body;
+
+    const user = await changePasswordService({
+      userId,
+      currentPassword,
+      newPassword,
+    });
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: "Password changed successfully.",
       user,
     });
   } catch (error) {
