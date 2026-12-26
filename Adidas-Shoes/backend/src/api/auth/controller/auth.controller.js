@@ -317,3 +317,16 @@ export const changePasswordController = async (req, res, next) => {
     next(error);
   }
 };
+
+/**
+ * @desc    Log out the authenticated user (client should discard the stored JWT)
+ * @param   {import("express").Request} req - Express request with authenticated user context
+ * @param   {import("express").Response} res - Express response returning status OK
+ * @returns {void}
+ */
+export const logoutController = (req, res) => {
+  res.status(StatusCodes.OK).json({
+    success: true,
+    message: "Logged out successfully.",
+  });
+};

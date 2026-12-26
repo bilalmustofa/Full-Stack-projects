@@ -11,6 +11,7 @@ import {
   forgotPasswordController,
   resetPasswordController,
   changePasswordController,
+  logoutController
 } from '../controller/auth.controller.js';
 import {
   registerValidation,
@@ -104,5 +105,12 @@ authRouter.post("/reset-password", resetPasswordValidation, resetPasswordControl
  * @access  Private (requires authenticateUser middleware)
  */
 authRouter.post("/change-password", authenticateUser, changePasswordValidation, changePasswordController);
+
+/**
+ * @route   POST /api/auth/logout
+ * @desc    Log out the currently authenticated user (stateless JWT)
+ * @access  Private (requires authenticateUser middleware)
+ */
+authRouter.post("/logout", authenticateUser, logoutController);
 
 export default authRouter;
