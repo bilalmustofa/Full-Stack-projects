@@ -53,7 +53,7 @@ const AuthInput = ({
           autoComplete={autoComplete}
           aria-invalid={Boolean(error)}
           aria-describedby={error && inputId ? `${inputId}-error` : undefined}
-          className={`h-[48px] w-full rounded-[12px] border bg-white text-[14.5px] text-[#111827] outline-none transition-all duration-200 placeholder:text-[#6B7280] disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400 ${
+          className={`h-12 w-full rounded-xl border bg-white text-[14.5px] text-[#111827] outline-none transition-all duration-200 placeholder:text-[#6B7280] disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400 ${
             leftIcon ? "pl-12" : "pl-4"
           } ${rightElement ? "pr-12" : "pr-4"} ${
             error
