@@ -1,1 +1,15 @@
 @import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  }
+}
+
+.font-noor-script {
+  font-family: "Caveat", cursive;
+}
+
+.font-ethiopic {
+  font-family: "Noto Sans Ethiopic", "Plus Jakarta Sans", sans-serif;
+}
