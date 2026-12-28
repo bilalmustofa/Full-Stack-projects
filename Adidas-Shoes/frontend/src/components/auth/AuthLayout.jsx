@@ -72,11 +72,11 @@ const features = [
   { icon: FiHeadphones, label: "24/7 Support" },
 ];
 
-const AuthLayout = ({ children, showBrandLogo = true }) => {
+const AuthLayout = ({ children, showBrandLogo = true, compact = false }) => {
   return (
-    <div className="flex min-h-screen w-full flex-col bg-[#FCFCFC] lg:h-screen lg:flex-row lg:overflow-hidden">
-      {/* Left Hero Showcase Panel */}
-      <aside className="relative flex w-full flex-col justify-between overflow-hidden bg-[#050505] px-6 py-6 text-white sm:px-10 lg:h-full lg:w-[63%] lg:px-12 lg:py-7">
+    <div className="flex min-h-screen w-full flex-col bg-[#FCFCFC] lg:flex-row">
+      {/* Left Hero Showcase Panel (sticky so it stays full height while the page scrolls) */}
+      <aside className="relative flex w-full flex-col justify-between overflow-hidden bg-[#050505] px-6 py-6 text-white sm:px-10 lg:sticky lg:top-0 lg:h-screen lg:w-[63%] lg:px-12 lg:py-7">
         {/* Background Sneaker Image */}
         <div className="pointer-events-none absolute inset-0">
           <img
@@ -147,7 +147,11 @@ const AuthLayout = ({ children, showBrandLogo = true }) => {
       </aside>
 
       {/* Right Form Panel */}
-      <main className="relative flex w-full items-center justify-center overflow-hidden bg-[#FCFCFC] px-6 py-6 sm:px-10 lg:h-full lg:w-[37%] lg:overflow-hidden lg:py-4">
+      <main
+        className={`relative flex w-full items-center justify-center bg-[#FCFCFC] px-6 sm:px-10 lg:min-h-screen lg:w-[37%] ${
+          compact ? "py-6 lg:py-5" : "py-8 lg:py-6"
+        }`}
+      >
         {/* Subtle Warm Background Curve Watermarks (clipped so they never cause scroll) */}
         <div
           aria-hidden="true"
@@ -160,12 +164,25 @@ const AuthLayout = ({ children, showBrandLogo = true }) => {
         <div className="relative z-10 w-full max-w-96.25">
           {/* Centered Stacked Brand Logo */}
           {showBrandLogo && (
-            <div className="mb-4 flex flex-col items-center text-center xl:mb-5">
-              <NoorMark dark className="h-11 w-auto xl:h-12" />
-              <span className="mt-0.5 text-[28px] font-extrabold leading-none tracking-[0.06em] text-[#0D1321] xl:text-[30px]">
+            <div
+              className={`flex flex-col items-center text-center ${
+                compact ? "mb-2.5 xl:mb-4" : "mb-4 xl:mb-5"
+              }`}
+            >
+              <NoorMark
+                dark
+                className={compact ? "h-8 w-auto xl:h-10" : "h-11 w-auto xl:h-12"}
+              />
+              <span
+                className={`mt-0.5 font-extrabold leading-none tracking-[0.06em] text-[#0D1321] ${
+                  compact ? "text-[22px] xl:text-[26px]" : "text-[28px] xl:text-[30px]"
+                }`}
+              >
                 NOOR
               </span>
-              <NoorEthiopicTag className="mt-1" />
+              <NoorEthiopicTag
+                className={compact ? "mt-0.5 scale-90 xl:mt-1 xl:scale-100" : "mt-1"}
+              />
             </div>
           )}
 
