@@ -99,7 +99,7 @@ const AuthLayout = ({ children, showBrandLogo = true, compact = false }) => {
           <Link to="/" className="flex items-center gap-2.5 focus:outline-none">
             <NoorMark className="h-11 w-auto sm:h-12" />
             <div className="flex flex-col items-center leading-none">
-              <span className="text-[26px] font-extrabold tracking-[0.06em] text-white sm:text-[30px]">
+              <span className="text-[26px] font-extrabold tracking-[0.06em] text-white sm:text-3xl">
                 NOOR
               </span>
               <NoorEthiopicTag className="mt-1 scale-90" />
@@ -175,7 +175,7 @@ const AuthLayout = ({ children, showBrandLogo = true, compact = false }) => {
               />
               <span
                 className={`mt-0.5 font-extrabold leading-none tracking-[0.06em] text-[#0D1321] ${
-                  compact ? "text-[22px] xl:text-[26px]" : "text-[28px] xl:text-[30px]"
+                  compact ? "text-[22px] xl:text-[26px]" : "text-[28px] xl:text-3xl"
                 }`}
               >
                 NOOR

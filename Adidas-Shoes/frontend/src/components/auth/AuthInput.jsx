@@ -33,7 +33,7 @@ const AuthInput = ({
         {leftIcon && (
           <span
             aria-hidden="true"
-            className={`pointer-events-none absolute left-4 top-1/2 flex -translate-y-1/2 items-center justify-center text-[18px] transition-colors ${
+            className={`pointer-events-none absolute left-4 top-1/2 flex -translate-y-1/2 items-center justify-center text-lg transition-colors ${
               error ? "text-red-500" : "text-[#4B5563]"
             }`}
           >
@@ -54,7 +54,7 @@ const AuthInput = ({
           autoComplete={autoComplete}
           aria-invalid={Boolean(error)}
           aria-describedby={error && inputId ? `${inputId}-error` : undefined}
-          className={`${compact ? "h-10 text-[13.5px] xl:h-11 xl:text-[14px]" : "h-12 text-[14.5px]"} w-full rounded-xl border bg-white text-[#111827] outline-none transition-all duration-200 placeholder:text-[#6B7280] disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400 ${
+          className={`${compact ? "h-10 text-[13.5px] xl:h-11 xl:text-sm" : "h-12 text-[14.5px]"} w-full rounded-xl border bg-white text-[#111827] outline-none transition-all duration-200 placeholder:text-[#6B7280] disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400 ${
             leftIcon ? "pl-12" : "pl-4"
           } ${rightElement ? "pr-12" : "pr-4"} ${
             error
