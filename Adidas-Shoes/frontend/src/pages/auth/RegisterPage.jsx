@@ -220,7 +220,7 @@ const RegisterPage = () => {
       {/* Divider */}
       <div className="my-2.5 flex items-center gap-3.5 xl:my-3">
         <div className="h-px flex-1 bg-[#E5E7EB]" />
-        <span className="text-[12px] font-medium text-[#6B7280]">or</span>
+        <span className="text-xs font-medium text-[#6B7280]">or</span>
         <div className="h-px flex-1 bg-[#E5E7EB]" />
       </div>
 
@@ -228,7 +228,7 @@ const RegisterPage = () => {
       <button
         type="button"
         onClick={handleGoogleRegister}
-        className="flex h-10 w-full cursor-pointer items-center justify-center gap-3 rounded-full border border-[#D6DAE1] bg-white px-5 text-[13.5px] font-semibold text-[#111827] shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-all hover:border-[#C2C8D2] hover:bg-[#F9FAFB] active:scale-[0.99] xl:h-11 xl:text-[14px]"
+        className="flex h-10 w-full cursor-pointer items-center justify-center gap-3 rounded-full border border-[#D6DAE1] bg-white px-5 text-[13.5px] font-semibold text-[#111827] shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-all hover:border-[#C2C8D2] hover:bg-[#F9FAFB] active:scale-[0.99] xl:h-11 xl:text-sm"
       >
         <FcGoogle className="h-5 w-5 shrink-0" />
         <span>Continue with Google</span>

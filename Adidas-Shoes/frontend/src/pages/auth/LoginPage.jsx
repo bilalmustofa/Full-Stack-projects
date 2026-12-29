@@ -57,7 +57,7 @@ const LoginPage = () => {
         <h2 className="text-[25px] font-extrabold tracking-tight text-[#0D1321] xl:text-[28px]">
           Welcome Back!
         </h2>
-        <p className="mt-1 text-[13.5px] text-[#4B5563] xl:text-[14px]">
+        <p className="mt-1 text-[13.5px] text-[#4B5563] xl:text-sm">
           Sign in to your account to continue shopping.
         </p>
       </div>
@@ -122,7 +122,7 @@ const LoginPage = () => {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="mt-1 flex h-12 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-linear-to-b from-[#E5B84B] via-[#C89228] to-[#A77014] text-[16px] font-bold text-white shadow-[0_8px_20px_-6px_rgba(200,146,40,0.6)] transition-all duration-200 hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
+          className="mt-1 flex h-12 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-linear-to-b from-[#E5B84B] via-[#C89228] to-[#A77014] text-base font-bold text-white shadow-[0_8px_20px_-6px_rgba(200,146,40,0.6)] transition-all duration-200 hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
         >
           <span>{isSubmitting ? "Signing In..." : "Login"}</span>
           {!isSubmitting && (
@@ -143,7 +143,7 @@ const LoginPage = () => {
         <button
           type="button"
           onClick={handleGoogleLogin}
-          className="flex h-11 w-full cursor-pointer items-center justify-center gap-3 rounded-full border border-[#D6DAE1] bg-white px-5 text-[14px] font-semibold text-[#111827] shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-all hover:border-[#C2C8D2] hover:bg-[#F9FAFB] active:scale-[0.99] xl:h-11.5"
+          className="flex h-11 w-full cursor-pointer items-center justify-center gap-3 rounded-full border border-[#D6DAE1] bg-white px-5 text-sm font-semibold text-[#111827] shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-all hover:border-[#C2C8D2] hover:bg-[#F9FAFB] active:scale-[0.99] xl:h-11.5"
         >
           <FcGoogle className="h-5 w-5 shrink-0" />
           <span>Continue with Google</span>
@@ -151,7 +151,7 @@ const LoginPage = () => {
       </div>
 
       {/* Sign Up Link */}
-      <p className="mt-4 text-center text-[13.5px] text-[#374151] xl:mt-5 xl:text-[14px]">
+      <p className="mt-4 text-center text-[13.5px] text-[#374151] xl:mt-5 xl:text-sm">
         Don&apos;t have an account?{" "}
         <Link
           to="/register"
