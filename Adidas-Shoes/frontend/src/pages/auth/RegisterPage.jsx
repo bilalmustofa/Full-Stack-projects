@@ -1,16 +1,20 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { MdEmail, MdLock, MdPerson } from "react-icons/md";
 import { FiChevronRight, FiEye, FiEyeOff } from "react-icons/fi";
 import { FcGoogle } from "react-icons/fc";
 import AuthLayout from "../../components/auth/AuthLayout.jsx";
 import AuthInput from "../../components/auth/AuthInput.jsx";
+import { registerUser } from "../../services/auth/auth.service.js";
+import { getApiErrorMessage } from "../../services/api.js";
 
 const NAME_PATTERN = /^[a-zA-Z\s'-]{2,50}$/;
 const STRONG_PASSWORD_PATTERN =
   /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 
 const RegisterPage = () => {
+  const navigate = useNavigate();
+
   const [formData, setFormData] = useState({
     first_name: "",
     last_name: "",
@@ -63,19 +67,24 @@ const RegisterPage = () => {
     setIsSubmitting(true);
 
     try {
-      // TODO: Connect POST /api/auth/register here
       const payload = {
         first_name: firstName,
         last_name: lastName,
         email: formData.email.trim().toLowerCase(),
         password: formData.password,
       };
-      console.log(payload);
+
+      const data = await registerUser(payload);
+
+      navigate("/verify-email", {
+        state: {
+          email: data?.user?.email || payload.email,
+          message: data?.message,
+        },
+      });
     } catch (err) {
       setError(
-        err?.response?.data?.message ||
-          err?.response?.data?.msg ||
-          "Unable to create your account. Please try again."
+        getApiErrorMessage(err, "Unable to create your account. Please try again.")
       );
     } finally {
       setIsSubmitting(false);
