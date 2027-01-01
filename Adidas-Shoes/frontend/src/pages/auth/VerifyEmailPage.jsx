@@ -1,23 +1,32 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
 import { MdEmail, MdMarkEmailRead } from "react-icons/md";
 import { FiArrowLeft, FiChevronRight } from "react-icons/fi";
 import AuthLayout from "../../components/auth/AuthLayout.jsx";
 import AuthInput from "../../components/auth/AuthInput.jsx";
+import { verifyEmailOtp } from "../../services/auth/auth.service.js";
+import { getApiErrorMessage } from "../../services/api.js";
 
 const OTP_LENGTH = 6;
 const RESEND_COOLDOWN_SECONDS = 60;
 
 const VerifyEmailPage = () => {
+  const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const initialEmail =
     location.state?.email || searchParams.get("email") || "";
+  const initialMessage = location.state?.message || "";
 
   const [email, setEmail] = useState(initialEmail);
   const [otpDigits, setOtpDigits] = useState(Array(OTP_LENGTH).fill(""));
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const [success, setSuccess] = useState(initialMessage);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isResending, setIsResending] = useState(false);
   const [cooldown, setCooldown] = useState(
@@ -25,7 +34,17 @@ const VerifyEmailPage = () => {
   );
 
   const inputRefs = useRef([]);
+  const redirectTimerRef = useRef(null);
   const hasPrefilledEmail = Boolean(initialEmail);
+
+  // Clean up redirect timer on unmount
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) {
+        clearTimeout(redirectTimerRef.current);
+      }
+    };
+  }, []);
 
   // Countdown timer for resending the OTP
   useEffect(() => {
@@ -142,14 +161,25 @@ const VerifyEmailPage = () => {
     setIsSubmitting(true);
 
     try {
-      // TODO: Connect POST /api/auth/verify-email-otp here
-      console.log({ email: normalizedEmail, otp });
-      setSuccess("Email verified successfully! You can now log in.");
+      const data = await verifyEmailOtp({ email: normalizedEmail, otp });
+      const message =
+        data?.message || "Email verified successfully! Redirecting to login...";
+      setSuccess(message);
+
+      redirectTimerRef.current = setTimeout(() => {
+        navigate("/login", {
+          state: {
+            email: data?.user?.email || normalizedEmail,
+            message: "Email verified successfully. Please sign in.",
+          },
+        });
+      }, 2000);
     } catch (err) {
       setError(
-        err?.response?.data?.message ||
-          err?.response?.data?.msg ||
+        getApiErrorMessage(
+          err,
           "Invalid or expired verification code. Please try again."
+        )
       );
     } finally {
       setIsSubmitting(false);
