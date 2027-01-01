@@ -9,7 +9,10 @@ import { MdEmail, MdMarkEmailRead } from "react-icons/md";
 import { FiArrowLeft, FiChevronRight } from "react-icons/fi";
 import AuthLayout from "../../components/auth/AuthLayout.jsx";
 import AuthInput from "../../components/auth/AuthInput.jsx";
-import { verifyEmailOtp } from "../../services/auth/auth.service.js";
+import {
+  verifyEmailOtp,
+  resendEmailOtp,
+} from "../../services/auth/auth.service.js";
 import { getApiErrorMessage } from "../../services/api.js";
 
 const OTP_LENGTH = 6;
@@ -200,17 +203,19 @@ const VerifyEmailPage = () => {
     setIsResending(true);
 
     try {
-      // TODO: Connect POST /api/auth/resend-email-otp here
-      console.log({ email: normalizedEmail });
+      const data = await resendEmailOtp({ email: normalizedEmail });
       setOtpDigits(Array(OTP_LENGTH).fill(""));
       setCooldown(RESEND_COOLDOWN_SECONDS);
-      setSuccess("A new verification code has been sent to your email.");
+      setSuccess(
+        data?.message || "A new verification code has been sent to your email."
+      );
       inputRefs.current[0]?.focus();
     } catch (err) {
       setError(
-        err?.response?.data?.message ||
-          err?.response?.data?.msg ||
+        getApiErrorMessage(
+          err,
           "Could not resend the verification code. Please try again."
+        )
       );
     } finally {
       setIsResending(false);
