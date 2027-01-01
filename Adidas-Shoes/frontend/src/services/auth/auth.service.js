@@ -31,3 +31,14 @@ export const verifyEmailOtp = async ({ email, otp }) => {
   const { data } = await api.post("/auth/verify-email-otp", { email, otp });
   return data;
 };
+
+/**
+ * Resends a new email verification OTP (`POST /api/auth/resend-email-otp`).
+ *
+ * @param {{ email: string }} payload
+ * @returns {Promise<{ success: boolean, message: string, user: object }>}
+ */
+export const resendEmailOtp = async ({ email }) => {
+  const { data } = await api.post("/auth/resend-email-otp", { email });
+  return data;
+};
