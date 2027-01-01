@@ -20,3 +20,14 @@ export const registerUser = async ({ first_name, last_name, email, password }) =
   });
   return data;
 };
+
+/**
+ * Verifies a user's email address using a 6-digit OTP (`POST /api/auth/verify-email-otp`).
+ *
+ * @param {{ email: string, otp: string }} payload
+ * @returns {Promise<{ success: boolean, message: string, user: object }>}
+ */
+export const verifyEmailOtp = async ({ email, otp }) => {
+  const { data } = await api.post("/auth/verify-email-otp", { email, otp });
+  return data;
+};
